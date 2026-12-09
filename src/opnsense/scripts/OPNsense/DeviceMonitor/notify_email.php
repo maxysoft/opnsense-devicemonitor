@@ -6,13 +6,15 @@ require_once('/usr/local/opnsense/scripts/OPNsense/DeviceMonitor/NotificationHan
 
 // Zavolej funkci
 $handler = new NotificationHandler(); // Žádný namespace = GLOBÁLNÍ NAMESPACE
-$handler->fLog("Preparing to send email", 'EMAIL');
-$result = $handler->sendEmail(false);  // false = REAL mode
+$test = in_array('--test', $argv ?? [], true);
+$handler->fLog($test ? "Preparing to send test email" : "Preparing to send email", 'EMAIL');
+$result = $handler->sendEmail($test);
 
 // Loguj výsledek
 //$handler->fLog("Result: " . json_encode($result), "EMAIL-SCRIPT");
-$logMessage = "Email notification result: " . ($result['result'] === 'sent' ? "SUCCESS" : "FAILED");
-if ($result['result'] !== 'sent') {
+$ok = in_array($result['result'] ?? '', ['sent', 'ok'], true);
+$logMessage = ($test ? "Test email result: " : "Email notification result: ") . ($ok ? "SUCCESS" : "FAILED");
+if (!$ok) {
     $logMessage .= " | Reason: " . ($result['message'] ?? 'Unknown error');
 }
 $handler->fLog($logMessage, "NOTIFY_EMAIL.php");

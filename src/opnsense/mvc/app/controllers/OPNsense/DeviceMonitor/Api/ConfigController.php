@@ -3,8 +3,7 @@
 namespace OPNsense\DeviceMonitor\Api;
 
 use OPNsense\Base\ApiControllerBase;
-
-require_once('/usr/local/opnsense/scripts/OPNsense/DeviceMonitor/NotificationHandler.php');
+use OPNsense\Core\Backend;
 
 /**
  * Endpoints that are not plain settings.
@@ -43,39 +42,40 @@ class ConfigController extends ApiControllerBase
 
     public function testemailAction()
     {
-        if (!$this->request->isPost()) {
-            return ['result' => 'failed', 'message' => gettext('POST required')];
-        }
-
-        $handler = new \NotificationHandler();
-        $handler->fLog("Preparing to send test email", 'EMAIL');
-        $result = $handler->sendEmail(true);
-
-        $ok = in_array($result['result'] ?? '', ['sent', 'ok'], true);
-        $logMessage = "Test email result: " . ($ok ? "SUCCESS" : "FAILED");
-        if (!$ok) {
-            $logMessage .= " | Reason: " . ($result['message'] ?? 'Unknown error');
-        }
-        $handler->fLog($logMessage, "EMAIL-ConfigController");
-        return $result;
+        return $this->runTest('testEmail');
     }
 
     public function testWebhookAction()
+    {
+        return $this->runTest('testWebhook');
+    }
+
+    /**
+     * Render the saved settings, then send through configd as root: with
+     * privilege separation the web UI runs as wwwonly and cannot read the
+     * 0600 config.json, so sending from here would silently use defaults.
+     */
+    private function runTest($action)
     {
         if (!$this->request->isPost()) {
             return ['result' => 'failed', 'message' => gettext('POST required')];
         }
 
-        $handler = new \NotificationHandler();
-        $handler->fLog("Preparing to send test webhook", 'WEBHOOK');
-        $result = $handler->sendWebhook(true, $this->request->getPost('webhook_url', 'string', ''));
-
-        $ok = in_array($result['result'] ?? '', ['sent', 'ok'], true);
-        $logMessage = "Test webhook result: " . ($ok ? "SUCCESS" : "FAILED");
-        if (!$ok) {
-            $logMessage .= " | Reason: " . ($result['message'] ?? 'Unknown error');
+        $backend = new Backend();
+        // A failed render leaves the previous settings, including an old URL.
+        if (trim((string)$backend->configdRun('template reload OPNsense/DeviceMonitor')) !== 'OK') {
+            return ['result' => 'failed', 'message' => gettext('Applying the saved settings failed.')];
         }
-        $handler->fLog($logMessage, "WEBHOOK-ConfigController");
-        return $result;
+        $out =trim((string)$backend->configdRun("devicemonitor {$action}"));
+
+        $start = strpos($out, '{');
+        $end = strrpos($out, '}');
+        $result = ($start !== false && $end > $start)
+            ? json_decode(substr($out, $start, $end - $start + 1), true)
+            : null;
+        if (is_array($result)) {
+            return $result;
+        }
+        return ['result' => 'failed', 'message' => $out !== '' ? $out : 'configd returned no verdict'];
     }
 }

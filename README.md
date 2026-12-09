@@ -104,7 +104,7 @@ server itself through Python `smtplib` and needs nothing else installed.
 | SMTP server, port, encryption | STARTTLS, SSL/TLS or none |
 | SMTP username, password | Optional authentication |
 | Email: notify for interfaces | Limit this channel to these interfaces |
-| Test email | Saves the settings, then sends through the selected method |
+| Test email | Saves and applies the settings, then sends through the selected method |
 
 ### Webhook
 
@@ -115,7 +115,7 @@ server itself through Python `smtplib` and needs nothing else installed.
 | Webhook URL | Target endpoint |
 | Skip TLS verification | Last resort, see [TLS](#tls) |
 | Webhook: notify for interfaces | Limit this channel to these interfaces |
-| Test webhook | Saves the settings, then sends a test payload |
+| Test webhook | Saves and applies the settings, then sends a test payload |
 
 Supported types:
 
@@ -225,7 +225,8 @@ configd
     ├── devicemonitor status                  pidfile check
     ├── devicemonitor scan                    manual scan
     ├── devicemonitor processQueue            deliver queued notifications
-    └── devicemonitor sendEmailNotification | sendWebhookNotification
+    ├── devicemonitor sendEmailNotification | sendWebhookNotification
+    └── devicemonitor testEmail | testWebhook  test buttons, run as root
 ```
 
 Settings live in `config.xml` through the `General` model and are rendered into

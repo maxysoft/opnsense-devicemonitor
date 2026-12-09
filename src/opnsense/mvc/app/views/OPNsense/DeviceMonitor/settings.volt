@@ -71,47 +71,43 @@ $(document).ready(function () {
         $("#settings-version").text("v" + (data.version || "?"));
     });
 
+    function save(id, next) {
+        busy(id, true);
+        saveFormToEndpoint("/api/devicemonitor/settings/set", 'frm_GeneralSettings', next, false, function () {
+            busy(id, false);
+        });
+    }
 
     $("#saveAct").click(function () {
-        busy("saveAct", true);
-        saveFormToEndpoint("/api/devicemonitor/settings/set", 'frm_GeneralSettings', function () {
-            ajaxCall("/api/devicemonitor/service/reconfigure", {}, function () {
+        save("saveAct", function () {
+            ajaxCall("/api/devicemonitor/service/reconfigure", {}, function (data) {
                 busy("saveAct", false);
-                notify("{{ lang._('Settings saved and the daemon reloaded.') }}", false);
+                var ok = data && data.status === 'ok';
+                notify(ok ? "{{ lang._('Settings saved and the daemon reloaded.') }}"
+                          : "{{ lang._('Saved, but applying the settings failed.') }}", !ok);
             });
-        }, false, function () {
-            busy("saveAct", false);
         });
     });
 
-    // The test uses whatever is stored, so save first to avoid testing a
-    // different transport than the one shown in the form.
     $("#testEmailAct").click(function () {
-        busy("testEmailAct", true);
-        saveFormToEndpoint("/api/devicemonitor/settings/set", 'frm_GeneralSettings', function () {
+        save("testEmailAct", function () {
             ajaxCall("/api/devicemonitor/config/testemail", {}, function (data) {
                 busy("testEmailAct", false);
                 var ok = data && (data.result === 'sent' || data.result === 'ok');
                 notify(ok ? "{{ lang._('Test email sent.') }}"
                           : ((data && data.message) || "{{ lang._('Sending the test email failed.') }}"), !ok);
             });
-        }, false, function () {
-            busy("testEmailAct", false);
         });
     });
 
     $("#testWebhookAct").click(function () {
-        busy("testWebhookAct", true);
-        saveFormToEndpoint("/api/devicemonitor/settings/set", 'frm_GeneralSettings', function () {
-            var url = $("#devicemonitor\\.general\\.webhook_url").val();
-            ajaxCall("/api/devicemonitor/config/testWebhook", {'webhook_url': url}, function (data) {
+        save("testWebhookAct", function () {
+            ajaxCall("/api/devicemonitor/config/testWebhook", {}, function (data) {
                 busy("testWebhookAct", false);
                 var ok = data && (data.result === 'sent' || data.result === 'ok');
                 notify(ok ? "{{ lang._('Test webhook sent.') }}"
                           : ((data && data.message) || "{{ lang._('Sending the test webhook failed.') }}"), !ok);
             });
-        }, false, function () {
-            busy("testWebhookAct", false);
         });
     });
 });
