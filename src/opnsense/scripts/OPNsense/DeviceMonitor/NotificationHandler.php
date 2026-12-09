@@ -729,11 +729,9 @@ HTML;
             // Odešli webhook
             $response = curl_exec($ch);
             $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-            // Read both before curl_close(), or the reason is lost.
             $curl_errno = curl_errno($ch);
             $curl_error = curl_error($ch);
             $effective_url = (string)curl_getinfo($ch, CURLINFO_EFFECTIVE_URL);
-            curl_close($ch);
 
             $this->fLog(sprintf(
                 'webhook type=%s http=%d errno=%d url=%s',
