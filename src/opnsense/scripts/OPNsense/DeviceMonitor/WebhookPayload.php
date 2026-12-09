@@ -67,4 +67,24 @@ class WebhookPayload
             'format' => 'markdown',
         ];
     }
+
+    /**
+     * Credentials for the webhook request from the rendered configuration.
+     *
+     * @return array|null ['basic', 'user:password'], ['bearer', token], or
+     *                    null when none is selected or the credential is empty
+     */
+    public static function auth(array $config)
+    {
+        $type = strtolower((string)($config['webhook_auth'] ?? 'none'));
+        if ($type === 'basic') {
+            $user = (string)($config['webhook_username'] ?? '');
+            return $user === '' ? null : ['basic', $user . ':' . (string)($config['webhook_password'] ?? '')];
+        }
+        if ($type === 'bearer') {
+            $token = trim((string)($config['webhook_token'] ?? ''));
+            return $token === '' ? null : ['bearer', $token];
+        }
+        return null;
+    }
 }

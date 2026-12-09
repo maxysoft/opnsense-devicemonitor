@@ -60,6 +60,9 @@ Základní volby jsou interval skenu, úroveň logování a výběr rozhraní, k
 mají sledovat. E-mail i webhook se zapínají samostatně a každý má vlastní filtr
 rozhraní. U webhooku nastavte **Webhook type** ručně; detekce podle URL je jen
 záloha a u vlastního ntfy serveru s jiným jménem hostitele hádá špatně.
+Pokud cíl vyžaduje přihlášení, zvolte ve **Webhook authentication** základní
+autentizaci (jméno a heslo) nebo bearer token; výchozí je žádná. Přes http://
+jdou údaje sítí čitelně, proto použijte https://.
 
 Certifikát vydaný certifikační autoritou tohoto firewallu je důvěryhodný
 automaticky, pokud je autorita v **System → Trust → Authorities**. Volbu

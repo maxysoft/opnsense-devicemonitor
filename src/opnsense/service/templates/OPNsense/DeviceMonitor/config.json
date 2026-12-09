@@ -25,5 +25,9 @@
     "webhook_type": {{ dm.webhook_type|default('auto')|tojson }},
     "webhook_insecure": {{ dm.webhook_insecure|default('0')|tojson }},
     "webhook_url": {{ dm.webhook_url|default('')|tojson }},
+    "webhook_auth": {{ dm.webhook_auth|default('none')|tojson }},
+    "webhook_username": {{ dm.webhook_username|default('')|tojson }},
+    "webhook_password": {{ dm.webhook_password|default('')|tojson }},
+    "webhook_token": {{ dm.webhook_token|default('')|tojson }},
     "webhook_interfaces": {{ dm.webhook_interfaces|default('')|tojson }}
 }

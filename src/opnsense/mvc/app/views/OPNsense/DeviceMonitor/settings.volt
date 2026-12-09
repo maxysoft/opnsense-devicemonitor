@@ -63,8 +63,16 @@ $(document).ready(function () {
         $("#" + id).prop("disabled", on);
     }
 
+    function showAuthFields() {
+        var auth = $("#devicemonitor\\.general\\.webhook_auth").val();
+        $('tr[id="row_devicemonitor.general.webhook_username"], tr[id="row_devicemonitor.general.webhook_password"]').toggle(auth === 'basic');
+        $('tr[id="row_devicemonitor.general.webhook_token"]').toggle(auth === 'bearer');
+    }
+    $("#devicemonitor\\.general\\.webhook_auth").change(showAuthFields);
+
     mapDataToFormUI({'frm_GeneralSettings': "/api/devicemonitor/settings/get"}).done(function () {
         $('.selectpicker').selectpicker('refresh');
+        showAuthFields();
     });
 
     $.getJSON("/api/devicemonitor/config/getversion", function (data) {

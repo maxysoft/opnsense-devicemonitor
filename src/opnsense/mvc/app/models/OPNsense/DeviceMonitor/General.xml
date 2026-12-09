@@ -121,6 +121,26 @@
             <webhook_url type="UrlField">
                 <ValidationMessage>Please enter a valid URL.</ValidationMessage>
             </webhook_url>
+            <webhook_auth type="OptionField">
+                <Default>none</Default>
+                <Required>Y</Required>
+                <OptionValues>
+                    <none>None</none>
+                    <basic>Basic authentication</basic>
+                    <bearer>Bearer token</bearer>
+                </OptionValues>
+            </webhook_auth>
+            <!-- Basic authentication joins user and password with a colon. -->
+            <webhook_username type="TextField">
+                <Mask>/^[^:]*$/</Mask>
+                <ValidationMessage>The username cannot contain a colon.</ValidationMessage>
+            </webhook_username>
+            <webhook_password type="TextField"/>
+            <!-- Sent verbatim in a header: no whitespace or control characters. -->
+            <webhook_token type="TextField">
+                <Mask>/^[\x21-\x7E]*$/</Mask>
+                <ValidationMessage>The token can only contain printable ASCII characters without spaces.</ValidationMessage>
+            </webhook_token>
             <webhook_interfaces type="InterfaceField">
                 <Multiple>Y</Multiple>
             </webhook_interfaces>

@@ -113,6 +113,7 @@ server itself through Python `smtplib` and needs nothing else installed.
 | Enable webhook | Turns the channel on |
 | Webhook type | Payload format; set it explicitly |
 | Webhook URL | Target endpoint |
+| Webhook authentication | None (default), basic authentication with username and password, or a bearer token |
 | Skip TLS verification | Last resort, see [TLS](#tls) |
 | Webhook: notify for interfaces | Limit this channel to these interfaces |
 | Test webhook | Saves and applies the settings, then sends a test payload |

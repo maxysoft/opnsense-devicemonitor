@@ -61,12 +61,13 @@ class NotificationHandler
     }
 
     /**
-     * Verify TLS unless the user opted out, and allow only HTTP(S):
-     * UrlField also accepts gopher:// and dict://.
+     * Verify TLS unless the user opted out, allow only HTTP(S) (UrlField also
+     * accepts gopher:// and dict://), and add the configured authentication.
      */
     private static function secureCurl($ch)
     {
         $insecure = false;
+        $config = [];
         try {
             $config = \OPNsense\DeviceMonitor\DeviceMonitor::getConfig();
             $insecure = !empty($config['webhook_insecure']) && (string)$config['webhook_insecure'] === '1';
@@ -87,6 +88,15 @@ class NotificationHandler
         }
         curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
         curl_setopt($ch, CURLOPT_REDIR_PROTOCOLS, CURLPROTO_HTTP | CURLPROTO_HTTPS);
+
+        $auth = WebhookPayload::auth($config);
+        if ($auth !== null && $auth[0] === 'basic') {
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BASIC);
+            curl_setopt($ch, CURLOPT_USERPWD, $auth[1]);
+        } elseif ($auth !== null) {
+            curl_setopt($ch, CURLOPT_HTTPAUTH, CURLAUTH_BEARER);
+            curl_setopt($ch, CURLOPT_XOAUTH2_BEARER, $auth[1]);
+        }
     }
 
     /** RFC 2047 encoding for a header value that is not plain ASCII. */

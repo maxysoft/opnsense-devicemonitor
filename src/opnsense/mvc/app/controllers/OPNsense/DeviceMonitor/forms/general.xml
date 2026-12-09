@@ -110,6 +110,27 @@
         <help>For example https://ntfy.sh/your_topic, an Apprise API key endpoint such as http://apprise.lan:8000/notify/opnsense, a Discord webhook, or your own endpoint.</help>
     </field>
     <field>
+        <id>devicemonitor.general.webhook_auth</id>
+        <label>Webhook authentication</label>
+        <type>dropdown</type>
+        <help>Sent with every webhook request. Basic authentication sends a username and password; bearer token sends an "Authorization: Bearer" header, as ntfy access tokens use. Over http:// both cross the network readable, so prefer https://.</help>
+    </field>
+    <field>
+        <id>devicemonitor.general.webhook_username</id>
+        <label>Webhook username</label>
+        <type>text</type>
+    </field>
+    <field>
+        <id>devicemonitor.general.webhook_password</id>
+        <label>Webhook password</label>
+        <type>password</type>
+    </field>
+    <field>
+        <id>devicemonitor.general.webhook_token</id>
+        <label>Webhook token</label>
+        <type>password</type>
+    </field>
+    <field>
         <id>devicemonitor.general.webhook_interfaces</id>
         <label>Webhook: notify for interfaces</label>
         <type>select_multiple</type>

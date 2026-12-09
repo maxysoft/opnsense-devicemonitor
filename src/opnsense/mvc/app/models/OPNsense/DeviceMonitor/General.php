@@ -83,6 +83,20 @@ class General extends BaseModel
                     'general.webhook_url'
                 ));
             }
+
+            $auth = (string)$general->webhook_auth;
+            if ($auth === 'basic' && (string)$general->webhook_username === '') {
+                $result->appendMessage(new Message(
+                    gettext('A username is required for basic authentication.'),
+                    'general.webhook_username'
+                ));
+            }
+            if ($auth === 'bearer' && (string)$general->webhook_token === '') {
+                $result->appendMessage(new Message(
+                    gettext('A token is required for bearer authentication.'),
+                    'general.webhook_token'
+                ));
+            }
         }
 
         return $result;
