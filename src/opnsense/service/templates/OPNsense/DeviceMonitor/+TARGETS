@@ -1,2 +1,2 @@
-config.json:/var/db/devicemonitor/config.json
+config.json:/var/db/devicemonitor/config.json::0600
 rc.conf.d:/etc/rc.conf.d/devicemonitor
